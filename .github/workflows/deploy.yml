@@ -1,10 +1,16 @@
-name: Build Docker & Deploy to EC2
+name: Build & Push Docker Image
 
 on:
   push:
     branches:
       - master
-
+    paths:
+      - 'apps/server/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 jobs:
@@ -32,23 +38,3 @@ jobs:
           file: ./apps/server/Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/real-estate-server:latest
-
-  deploy-ec2:
-    needs: build-and-push
-    name: Pull Image & Restart Container on EC2
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Executing remote SSH commands to deploy
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          port: ${{ secrets.EC2_PORT }}
-          script_stop: true 
-          script: |
-            cd ~/Real-estate
-            docker compose pull server
-            docker compose up -d --force-recreate server
-            docker image prune -f

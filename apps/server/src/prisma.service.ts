@@ -27,7 +27,7 @@ export class PrismaService
 
     const pool = new Pool({
       connectionString,
-      ssl,
+      ssl: { rejectUnauthorized: false },
       max: isLocal ? 5 : 20,
       connectionTimeoutMillis: isLocal ? 15_000 : 5_000,
       idleTimeoutMillis: isLocal ? 60_000 : 30_000,
